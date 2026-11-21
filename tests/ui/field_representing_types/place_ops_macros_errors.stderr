@@ -1,0 +1,240 @@
+error[E0425]: cannot find value `BAR` in the crate root
+  --> $DIR/place_ops_macros_errors.rs:69:47
+   |
+LL |         let _: &i32 = borrow_place!(@<Point>::BAR);
+   |                                               ^^^ not found in the crate root
+
+error[E0745]: cannot take address of a temporary
+  --> $DIR/place_ops_macros_errors.rs:54:34
+   |
+LL |         let _: i32 = read_place!(42);
+   |                                  ^^ temporary value
+
+error[E0745]: cannot take address of a temporary
+  --> $DIR/place_ops_macros_errors.rs:56:22
+   |
+LL |         write_place!(42 = 1);
+   |                      ^^ temporary value
+
+error[E0745]: cannot take address of a temporary
+  --> $DIR/place_ops_macros_errors.rs:58:39
+   |
+LL |         let _ = borrow_place!(@<&i32> 42);
+   |                                       ^^ temporary value
+
+error[E0745]: cannot take address of a temporary
+  --> $DIR/place_ops_macros_errors.rs:64:23
+   |
+LL |         write_place!(*dummy_ptr::<dyn Iterator<Item = i32>>() = 1);
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ temporary value
+
+error[E0283]: type annotations needed
+  --> $DIR/place_ops_macros_errors.rs:32:13
+   |
+LL |         let _ = borrow_place!(@pt.x);
+   |             ^   --------------------
+   |                 |
+   |                 type must be known at this point
+   |                 required by a bound introduced by this call
+   |
+   = note: multiple `impl`s satisfying `RefHandle<'_, i32>: BorrowPlace<_>` found in the `core` crate:
+           - impl<'a, 'b, T> BorrowPlace<&'b T> for RefHandle<'a, T>
+             where 'a: 'b, T: ?Sized;
+           - impl<'a, T> BorrowPlace<*const T> for RefHandle<'a, T>
+             where T: ?Sized;
+help: consider giving this pattern a type
+   |
+LL |         let _: /* Type */ = borrow_place!(@pt.x);
+   |              ++++++++++++
+
+error[E0277]: the trait bound `RefHandle<'_, i32>: WritePlace` is not satisfied
+  --> $DIR/place_ops_macros_errors.rs:39:9
+   |
+LL |         write_place!(shared.x = 30);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         the nightly-only, unstable trait `WritePlace` is not implemented for `RefHandle<'_, i32>`
+   |         required by a bound introduced by this call
+   |
+help: the following other types implement trait `WritePlace`
+  --> $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: `LocalHandle<T>`
+  ::: $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: `MutHandle<'a, T>`
+
+error[E0277]: the trait bound `RefHandle<'_, i32>: BorrowPlace<&mut i32>` is not satisfied
+  --> $DIR/place_ops_macros_errors.rs:41:17
+   |
+LL |         let _ = borrow_place!(@<&mut i32> shared.x);
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |                 |
+   |                 the nightly-only, unstable trait `BorrowPlace<&mut i32>` is not implemented for `RefHandle<'_, i32>`
+   |                 required by a bound introduced by this call
+   |
+help: `RefHandle<'_, T>` implements trait `BorrowPlace<Output>`
+  --> $SRC_DIR/core/src/ops/place.rs:LL:COL
+  ::: $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: `BorrowPlace<&T>`
+  ::: $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: `BorrowPlace<*const T>`
+
+error[E0277]: the trait bound `RefHandle<'_, i32>: BorrowPlace<*mut i32>` is not satisfied
+  --> $DIR/place_ops_macros_errors.rs:43:17
+   |
+LL |         let _ = borrow_place!(@<*mut i32> shared.x);
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |                 |
+   |                 the nightly-only, unstable trait `BorrowPlace<*mut i32>` is not implemented for `RefHandle<'_, i32>`
+   |                 required by a bound introduced by this call
+   |
+help: `RefHandle<'_, T>` implements trait `BorrowPlace<Output>`
+  --> $SRC_DIR/core/src/ops/place.rs:LL:COL
+  ::: $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: `BorrowPlace<&T>`
+  ::: $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: `BorrowPlace<*const T>`
+
+error[E0277]: the trait bound `RefHandle<'_, i32>: BorrowPlace<NonNull<i32>>` is not satisfied
+  --> $DIR/place_ops_macros_errors.rs:45:17
+   |
+LL |         let _ = borrow_place!(@<NonNull<i32>> shared.x);
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |                 |
+   |                 the nightly-only, unstable trait `BorrowPlace<NonNull<i32>>` is not implemented for `RefHandle<'_, i32>`
+   |                 required by a bound introduced by this call
+   |
+help: `RefHandle<'_, T>` implements trait `BorrowPlace<Output>`
+  --> $SRC_DIR/core/src/ops/place.rs:LL:COL
+  ::: $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: `BorrowPlace<&T>`
+  ::: $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: `BorrowPlace<*const T>`
+
+error[E0277]: the trait bound `NonCopy: Copy` is not satisfied
+  --> $DIR/place_ops_macros_errors.rs:47:17
+   |
+LL |         let _ = read_place!(shared.nc);
+   |                 ^^^^^^^^^^^^^^^^^^^^^^
+   |                 |
+   |                 the trait `Copy` is not implemented for `NonCopy`
+   |                 required by a bound introduced by this call
+   |
+help: the trait `ReadPlace` is conditionally implemented for `RefHandle<'_, T>`
+  --> $SRC_DIR/core/src/ops/place.rs:LL:COL
+   |
+   = note: unsatisfied requirement introduced here: `NonCopy: Copy`
+   = note: required for `RefHandle<'_, NonCopy>` to implement `ReadPlace`
+help: consider annotating `NonCopy` with `#[derive(Copy)]`
+   |
+LL + #[derive(Copy)]
+LL | pub struct NonCopy(i32);
+   |
+
+error[E0277]: the trait bound `[i32]: Copy` is not satisfied
+  --> $DIR/place_ops_macros_errors.rs:49:17
+   |
+LL |         let _ = read_place!(*slice);
+   |                 ^^^^^^^^^^^^^^^^^^^
+   |                 |
+   |                 the trait `Copy` is not implemented for `[i32]`
+   |                 required by a bound introduced by this call
+   |
+help: the trait `Copy` is implemented for `[T; N]`
+  --> $SRC_DIR/core/src/array/mod.rs:LL:COL
+   = note: required for `RefHandle<'_, [i32]>` to implement `ReadPlace`
+
+error[E0308]: mismatched types
+  --> $DIR/place_ops_macros_errors.rs:69:23
+   |
+LL |         let _: &i32 = borrow_place!(@<Point>::BAR);
+   |                ----   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&i32`, found `Point`
+   |                |
+   |                expected due to this
+
+error[E0277]: the size for values of type `[i32]` cannot be known at compilation time
+  --> $DIR/place_ops_macros_errors.rs:49:17
+   |
+LL |         let _ = read_place!(*slice);
+   |                 ^^^^^^^^^^^^^^^^^^^ doesn't have a size known at compile-time
+   |
+   = help: the trait `Sized` is not implemented for `[i32]`
+   = note: the return type of a function must have a statically known size
+
+error[E0133]: call to unsafe function `read_place` is unsafe and requires unsafe function or block
+  --> $DIR/place_ops_macros_errors.rs:76:13
+   |
+LL |     let _ = read_place!(val);
+   |             ^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+
+error[E0133]: call to unsafe function `write_place` is unsafe and requires unsafe function or block
+  --> $DIR/place_ops_macros_errors.rs:78:5
+   |
+LL |     write_place!(val = 20);
+   |     ^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+
+error[E0133]: call to unsafe function `borrow_place` is unsafe and requires unsafe function or block
+  --> $DIR/place_ops_macros_errors.rs:80:13
+   |
+LL |     let _ = borrow_place!(@<&i32> val);
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+
+error[E0133]: call to unsafe function `read_place` is unsafe and requires unsafe function or block
+  --> $DIR/place_ops_macros_errors.rs:82:13
+   |
+LL |     let _ = read_place!(pt.x);
+   |             ^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+
+error[E0133]: call to unsafe function `project_place` is unsafe and requires unsafe function or block
+  --> $DIR/place_ops_macros_errors.rs:82:13
+   |
+LL |     let _ = read_place!(pt.x);
+   |             ^^^^^^^^^^^^^^^^^ call to unsafe function
+   |
+   = note: consult the function's documentation for information on how to avoid undefined behavior
+
+error[E0521]: borrowed data escapes outside of function
+  --> $DIR/place_ops_macros_errors.rs:90:14
+   |
+LL | pub fn extend_ref<'a>(mut p: &'a Point) -> &'static i32 {
+   |                   --  ----- `p` is only valid in the function body
+   |                   |
+   |                   lifetime `'a` defined here
+LL |     unsafe { borrow_place!(@<&'static i32> p.x) }
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |              |
+   |              `p` escapes the function body here
+   |              argument requires that `'a` must outlive `'static`
+
+error[E0521]: borrowed data escapes outside of function
+  --> $DIR/place_ops_macros_errors.rs:95:14
+   |
+LL | pub fn extend_mut<'a>(mut p: &'a mut Point) -> &'static mut i32 {
+   |                   --  ----- `p` is only valid in the function body
+   |                   |
+   |                   lifetime `'a` defined here
+LL |     unsafe { borrow_place!(@<&'static mut i32> p.x) }
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |              |
+   |              `p` escapes the function body here
+   |              argument requires that `'a` must outlive `'static`
+
+error: aborting due to 21 previous errors
+
+Some errors have detailed explanations: E0133, E0277, E0283, E0308, E0425, E0521, E0745.
+For more information about an error, try `rustc --explain E0133`.

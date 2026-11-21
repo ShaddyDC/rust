@@ -44,6 +44,7 @@ mod global_allocator;
 mod iter;
 mod log_syntax;
 mod offload;
+mod place;
 mod rustdoc_skip_body;
 mod source_util;
 mod test;
@@ -101,6 +102,7 @@ pub fn register_builtin_macros(resolver: &mut dyn ResolverExpand) {
         test_binder_constraints: test_binder_constraints::expand,
         trace_macros: trace_macros::expand_trace_macros,
         unreachable: edition_panic::expand_unreachable,
+        write_place: place::expand_write_place,
         // tidy-alphabetical-end
     }
 
